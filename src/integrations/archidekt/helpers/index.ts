@@ -1,0 +1,1 @@
+export { parseArchidektDeckId } from "./parseArchidektDeckId";
