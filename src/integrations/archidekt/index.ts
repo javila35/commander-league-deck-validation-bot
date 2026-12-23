@@ -1,2 +1,2 @@
 export { fetchArchidektDeck } from "./client";
-export { archidektDeckSchema } from "./schema";
+export { archidektDeckSchema, type ArchidektDeck } from "./schema";

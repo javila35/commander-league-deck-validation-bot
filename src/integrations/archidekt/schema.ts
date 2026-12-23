@@ -32,9 +32,23 @@ const archidektOracleCardSchema = z.object({
   uid: z.string().min(1),
 });
 
+const archidektPriceSchema = z.number().nonnegative().nullish();
+
+const archidektPricesSchema = z.object({
+  ck: archidektPriceSchema,
+  ckfoil: archidektPriceSchema,
+  ckMinimum: archidektPriceSchema,
+  mp: archidektPriceSchema,
+  mpfoil: archidektPriceSchema,
+  mpMinimum: archidektPriceSchema,
+  tcg: archidektPriceSchema,
+  tcgfoil: archidektPriceSchema,
+  tcgMinimum: archidektPriceSchema,
+});
+
 const archidektCardSchema = z.object({
   oracleCard: archidektOracleCardSchema,
-  prices: z.looseObject({}),
+  prices: archidektPricesSchema,
   uid: z.string(),
 });
 
@@ -58,3 +72,5 @@ export const archidektDeckSchema = z.object({
   id: z.number(),
   name: z.string(),
 });
+
+export type ArchidektDeck = z.infer<typeof archidektDeckSchema>;

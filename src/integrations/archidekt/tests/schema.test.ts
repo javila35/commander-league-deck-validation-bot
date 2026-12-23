@@ -84,7 +84,17 @@ describe("cards", () => {
         types: ["Creature"],
         uid: "test_oracle_1",
       },
-      prices: {},
+      prices: {
+        ck: 3.99,
+        ckfoil: 5.99,
+        ckMinimum: 0.99,
+        mp: 2.99,
+        mpfoil: 4.99,
+        mpMinimum: 0.49,
+        tcg: 3.49,
+        tcgfoil: 5.49,
+        tcgMinimum: 0.79,
+      },
       uid: "test_printing_1",
     },
     categories: ["test_category_1", "test_category_2"],
@@ -451,6 +461,87 @@ describe("cards", () => {
           ],
         }).success,
       ).toBe(false);
+    });
+  });
+
+  describe("card prices", () => {
+    const validPrices = validCard.card.prices;
+
+    it.each([
+      validPrices,
+      {
+        ck: 0,
+        ckMinimum: 0,
+        ckfoil: 0,
+        mp: 0,
+        mpMinimum: 0,
+        mpfoil: 0,
+        tcg: 0,
+        tcgMinimum: 0,
+        tcgfoil: 0,
+      },
+      {
+        ck: null,
+        ckMinimum: null,
+        ckfoil: null,
+        mp: null,
+        mpMinimum: null,
+        mpfoil: null,
+        tcg: null,
+        tcgMinimum: null,
+        tcgfoil: null,
+      },
+      {},
+    ])("accepts valid price metadata: %j", (prices) => {
+      expect(
+        archidektDeckSchema.safeParse({
+          ...validDeck,
+          cards: [
+            {
+              ...validCard,
+              card: {
+                ...validCard.card,
+                prices,
+              },
+            },
+          ],
+        }).success,
+      ).toBe(true);
+    });
+
+    describe.each([
+      "ck",
+      "ckfoil",
+      "ckMinimum",
+      "mp",
+      "mpfoil",
+      "mpMinimum",
+      "tcg",
+      "tcgfoil",
+      "tcgMinimum",
+    ] as const)("price field %s", (field) => {
+      it.each([-0.01, "2.99", false, NaN, Infinity])(
+        "rejects an invalid price: %s",
+        (value) => {
+          expect(
+            archidektDeckSchema.safeParse({
+              ...validDeck,
+              cards: [
+                {
+                  ...validCard,
+                  card: {
+                    ...validCard.card,
+                    prices: {
+                      ...validPrices,
+                      [field]: value,
+                    },
+                  },
+                },
+              ],
+            }).success,
+          ).toBe(false);
+        },
+      );
     });
   });
 });

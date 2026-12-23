@@ -1,11 +1,12 @@
 import { parseArchidektDeckId } from "./helpers";
+import { archidektDeckSchema, type ArchidektDeck } from "./schema";
 
 const ARCHIDEKT_API_BASE_URL = "https://archidekt.com/api/decks";
 
 export async function fetchArchidektDeck(
   url: string,
   fetchFn: typeof fetch = fetch,
-): Promise<unknown> {
+): Promise<ArchidektDeck> {
   const deckId = parseArchidektDeckId(url);
   const endpoint = `${ARCHIDEKT_API_BASE_URL}/${deckId}/`;
 
@@ -22,11 +23,21 @@ export async function fetchArchidektDeck(
 
   if (!response.ok) throw new Error(getHttpErrorMessage(response.status));
 
+  let data: unknown;
+
   try {
-    return await response.json();
+    data = await response.json();
   } catch {
     throw new Error("Invalid JSON response from Archidekt");
   }
+
+  const result = archidektDeckSchema.safeParse(data);
+
+  if (!result.success) {
+    throw new Error("Invalid deck response from Archidekt");
+  }
+
+  return result.data;
 }
 
 function getHttpErrorMessage(status: number): string {

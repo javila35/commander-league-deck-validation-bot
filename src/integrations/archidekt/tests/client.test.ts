@@ -5,9 +5,11 @@ describe("fetchArchidektDeck", () => {
   const url = "https://archidekt.com/decks/123456/test_deck_1";
 
   const mockDeck = {
+    cards: [],
+    categories: [],
+    deckFormat: 3,
     id: 123456,
     name: "test_deck_1",
-    cards: [],
   };
 
   it("retrieves deck data from the Archidekt API", async () => {
@@ -122,4 +124,46 @@ describe("fetchArchidektDeck", () => {
       ).rejects.toThrow("Invalid JSON response from Archidekt");
     },
   );
+
+  it.each([
+    null,
+    {},
+    { ...mockDeck, cards: undefined },
+    { ...mockDeck, cards: [null] },
+    { ...mockDeck, deckFormat: "3" },
+  ])("rejects structurally invalid deck responses: %j", async (deck) => {
+    const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(deck), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+        }
+      })
+    );
+
+    await expect(
+      fetchArchidektDeck(url, mockFetch),
+    ).rejects.toThrow("Invalid deck response from Archidekt");
+  });
+
+  it("returns only validated deck properties", async () => {
+    const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ...mockDeck,
+          unexpectedProperty: "test_value_1",
+        }),
+        {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      )
+    );
+
+    const result = await fetchArchidektDeck(url, mockFetch);
+
+    expect(result).toEqual(mockDeck);
+  })
 });
