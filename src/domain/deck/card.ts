@@ -1,3 +1,5 @@
+import type { CardPrices } from "./prices";
+
 export type Color = "Black" | "Blue" | "Green" | "Red" | "White";
 
 export type CardLegality = "banned" | "legal" | "not_legal" | "restricted";
@@ -22,6 +24,7 @@ export type NormalizedCard = CardCharacteristics & {
   layout: string;
   manaValue: number;
   oracleId: string;
+  prices: CardPrices;
   printingId: string;
   quantity: number;
 };

@@ -1,5 +1,6 @@
 import type { NormalizedCard } from "../../../domain/deck";
 import type { ArchidektDeck } from "../schema";
+import { normalizePrices } from "./normalizePrices";
 
 export function normalizeCard(
   entry: ArchidektDeck["cards"][number],
@@ -27,6 +28,7 @@ export function normalizeCard(
     name: oracleCard.name,
     oracleId: oracleCard.uid,
     power: oracleCard.power,
+    prices: normalizePrices(entry.card.prices),
     printingId: entry.card.uid,
     quantity: entry.quantity,
     subTypes: [...oracleCard.subTypes],
